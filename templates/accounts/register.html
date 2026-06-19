@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Register - AuraStore{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="glass-card p-5 my-4">
+                <h2 class="text-white fw-bold text-center mb-4">Create an Account</h2>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form|crispy }}
+                    <button type="submit" class="btn btn-primary w-100 mt-3 py-2">Register</button>
+                </form>
+                
+                <div class="text-center mt-4">
+                    <p class="text-secondary mb-0">Already have an account? 
+                        <a href="{% url 'accounts:login' %}" class="text-primary text-decoration-none">Log In</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

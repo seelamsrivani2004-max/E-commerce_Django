@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}Shopping Cart - AuraStore{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="fw-bold mb-4" style="color: #f4a582;">Shopping Cart</h1>
+
+    {% if cart|length > 0 %}
+    <div class="row">
+        <!-- Cart Items -->
+        <div class="col-lg-8 mb-4">
+            <div class="glass-card p-4">
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0 bg-transparent">
+                        <thead>
+                            <tr class="text-secondary border-secondary">
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Price</th>
+                                <th>Total</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in cart %}
+                            {% with product=item.product %}
+                            <tr class="border-secondary">
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <img src="{{ product.display_image_url }}" alt="{{ product.name }}" class="rounded" style="width: 60px; height: 60px; object-fit: cover;">
+                                        <div>
+                                            <h6 class="text-white fw-bold mb-1">{{ product.name }}</h6>
+                                            <small class="text-secondary">{{ product.category.name }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <form action="{% url 'cart:cart_add' product.id %}" method="post" class="d-flex align-items-center" style="max-width: 120px;">
+                                        {% csrf_token %}
+                                        <input type="number" name="quantity" class="form-control form-control-sm text-center" value="{{ item.quantity }}" min="1" max="{{ product.stock }}" onchange="this.form.submit()">
+                                        <input type="hidden" name="override" value="True">
+                                    </form>
+                                </td>
+                                <td class="text-white">₹{{ item.price }}</td>
+                                <td class="text-primary fw-bold">₹{{ item.total_price }}</td>
+                                <td>
+                                    <form action="{% url 'cart:cart_remove' product.id %}" method="post">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endwith %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="col-lg-4">
+            <div class="glass-card p-4">
+                <h4 class="text-white fw-bold mb-4">Order Summary</h4>
+                <div class="d-flex justify-content-between mb-3 text-secondary">
+                    <span>Subtotal</span>
+                    <span class="text-white">₹{{ cart.get_total_price }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-3 text-secondary">
+                    <span>Shipping</span>
+                    <span class="text-success">Free Shipping</span>
+                </div>
+                <hr class="border-secondary opacity-25">
+                <div class="d-flex justify-content-between mb-4 fs-5 fw-bold text-white">
+                    <span>Total</span>
+                    <span class="text-primary">₹{{ cart.get_total_price }}</span>
+                </div>
+                <a href="{% url 'orders:order_create' %}" class="btn btn-primary w-100 py-3"><i class="bi bi-credit-card me-2"></i> Proceed to Checkout</a>
+                <a href="{% url 'products:list' %}" class="btn btn-outline-secondary w-100 mt-2 py-2 text-decoration-none text-white"><i class="bi bi-arrow-left me-2"></i> Continue Shopping</a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="glass-card p-5 text-center text-secondary">
+        <i class="bi bi-cart-x display-1 mb-4 text-muted"></i>
+        <h3>Your cart is empty</h3>
+        <p class="mb-4">Looks like you haven't added any products to your cart yet.</p>
+        <a href="{% url 'products:list' %}" class="btn btn-primary px-4 py-2">Go Shopping</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

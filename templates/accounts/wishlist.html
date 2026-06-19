@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}My Wishlist - AuraStore{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="mb-4">
+        <h1 class="text-white fw-bold">My Wishlist</h1>
+        <p class="text-secondary">Save your favorite products for later shopping.</p>
+    </div>
+
+    {% if products %}
+    <div class="row g-4">
+        {% for product in products %}
+        <div class="col-md-4">
+            <div class="glass-card p-4 h-100 d-flex flex-column">
+                <a href="{% url 'products:detail' product.slug %}" class="text-decoration-none text-white mb-3">
+                    <img src="{{ product.display_image_url }}" alt="{{ product.name }}" class="img-fluid rounded mb-3" style="max-height: 180px; object-fit: cover; width: 100%;">
+                    <h4 class="fw-bold">{{ product.name }}</h4>
+                    <p class="text-secondary mb-2">{{ product.category.name }}</p>
+                    {% if product.has_discount %}
+                    <div>
+                        <span class="text-muted text-decoration-line-through">₹{{ product.price }}</span>
+                        <span class="text-primary">₹{{ product.discounted_price }}</span>
+                    </div>
+                    {% else %}
+                    <h5 class="text-primary">₹{{ product.price }}</h5>
+                    {% endif %}
+                </a>
+                <div class="mt-auto d-grid gap-2">
+                    <form action="{% url 'cart:cart_add' product.id %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-cart-plus me-2"></i>Add to Cart</button>
+                    </form>
+                    <a href="{% url 'accounts:wishlist_remove' product.id %}" class="btn btn-outline-danger"><i class="bi bi-trash me-2"></i>Remove</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="glass-card p-5 text-center">
+        <i class="bi bi-heart-fill display-1 text-primary mb-3"></i>
+        <h3 class="text-white fw-bold mb-2">Your wishlist is empty.</h3>
+        <p class="text-secondary mb-4">Add products to your wishlist so you can shop them later.</p>
+        <a href="{% url 'products:list' %}" class="btn btn-primary">Continue Shopping</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

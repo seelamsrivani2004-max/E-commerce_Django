@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Order History - AuraStore{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="text-white fw-bold mb-4">Your Order History</h1>
+
+    <div class="glass-card p-4">
+        {% if orders %}
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle mb-0 bg-transparent">
+                <thead>
+                    <tr class="text-secondary border-secondary">
+                        <th>Order ID</th>
+                        <th>Date</th>
+                        <th>Total Cost</th>
+                        <th>Payment Status</th>
+                        <th>Order Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr class="border-secondary">
+                        <td class="text-white fw-bold">#{{ order.id }}</td>
+                        <td class="text-secondary">{{ order.created_at|date:"M d, Y" }}</td>
+                        <td class="text-primary fw-bold">₹{{ order.get_total_cost }}</td>
+                        <td>
+                            {% if order.paid %}
+                            <span class="badge bg-success">Paid</span>
+                            {% else %}
+                            <span class="badge bg-warning text-dark">Unpaid</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge 
+                                {% if order.status == 'Pending' %}bg-secondary
+                                {% elif order.status == 'Processing' %}bg-info
+                                {% elif order.status == 'Shipped' %}bg-primary
+                                {% elif order.status == 'Delivered' %}bg-success
+                                {% else %}bg-danger{% endif %}">
+                                {{ order.status }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{% url 'orders:order_detail' order.id %}" class="btn btn-outline-primary btn-sm">View Details</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-secondary">
+            <i class="bi bi-receipt display-3 mb-3 text-muted"></i>
+            <p>You haven't placed any orders yet.</p>
+            <a href="{% url 'products:list' %}" class="btn btn-primary btn-sm px-3 mt-2">Shop Now</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

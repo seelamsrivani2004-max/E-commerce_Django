@@ -1,0 +1,14 @@
+[tool.black]
+line-length = 120
+exclude = '''
+/(
+    venv
+  | migrations
+  | __pycache__
+)/
+'''
+
+[tool.isort]
+profile = "black"
+line_length = 120
+skip = ["venv", "migrations"]

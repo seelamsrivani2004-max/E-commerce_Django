@@ -1,0 +1,13 @@
+[flake8]
+max-line-length = 120
+exclude =
+    venv,
+    migrations,
+    __pycache__,
+    .git,
+    staticfiles
+ignore =
+    E203,
+    W503
+per-file-ignores =
+    __init__.py:F401

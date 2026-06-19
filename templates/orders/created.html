@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}Order Placed - AuraStore{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="glass-card p-5 text-center my-4">
+                <i class="bi bi-check-circle-fill display-1 text-success mb-4"></i>
+                <h2 class="text-white fw-bold mb-3">Thank You for Your Order!</h2>
+                <p class="text-secondary lead mb-4">Your order has been placed successfully. Your order ID is <strong class="text-primary">#{{ order.id }}</strong>.</p>
+                <div class="border-top border-secondary opacity-25 my-4"></div>
+                <div class="text-start mb-4">
+                    <h5 class="text-white fw-bold">Delivery Address:</h5>
+                    <p class="text-secondary mb-0">
+                        {{ order.first_name }} {{ order.last_name }}<br>
+                        {{ order.address }}<br>
+                        {{ order.postal_code }} {{ order.city }}
+                    </p>
+                </div>
+                <a href="{% url 'products:list' %}" class="btn btn-primary px-4 py-2">Continue Shopping</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

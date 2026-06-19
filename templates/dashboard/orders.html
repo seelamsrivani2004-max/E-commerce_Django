@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Orders - AuraStore{% endblock %}
+
+{% block content %}
+<div class="container">
+    <a href="{% url 'dashboard:home' %}" class="btn btn-outline-secondary btn-sm mb-4"><i class="bi bi-arrow-left me-1"></i> Back to Dashboard</a>
+    
+    <h1 class="text-white fw-bold mb-4">Manage Orders</h1>
+
+    <div class="glass-card p-4">
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle mb-0 bg-transparent">
+                <thead>
+                    <tr class="text-secondary border-secondary">
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Address</th>
+                        <th>Total Cost</th>
+                        <th>Payment</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr class="border-secondary">
+                        <td class="text-white fw-bold">#{{ order.id }}</td>
+                        <td class="text-white">{{ order.first_name }} {{ order.last_name }}</td>
+                        <td class="text-secondary">{{ order.address }}, {{ order.city }}</td>
+                        <td class="text-primary fw-bold">₹{{ order.get_total_cost }}</td>
+                        <td class="text-center">
+                            {% if order.paid %}
+                            <span class="badge bg-success">Paid</span>
+                            {% else %}
+                            <span class="badge bg-warning text-dark">Unpaid</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form action="{% url 'dashboard:update_order_status' order.id %}" method="post" class="d-flex align-items-center gap-2">
+                                {% csrf_token %}
+                                <select name="status" class="form-select form-select-sm" style="min-width: 120px;">
+                                    <option value="Pending" {% if order.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                    <option value="Processing" {% if order.status == 'Processing' %}selected{% endif %}>Processing</option>
+                                    <option value="Shipped" {% if order.status == 'Shipped' %}selected{% endif %}>Shipped</option>
+                                    <option value="Delivered" {% if order.status == 'Delivered' %}selected{% endif %}>Delivered</option>
+                                    <option value="Cancelled" {% if order.status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+                                </select>
+                                <div class="form-check form-switch ms-2">
+                                    <input class="form-check-input" type="checkbox" name="paid" {% if order.paid %}checked{% endif %} id="paid-{{ order.id }}" onchange="this.form.submit()">
+                                    <label class="form-check-label text-secondary small" for="paid-{{ order.id }}">Paid</label>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-sm ms-2">Save</button>
+                            </form>
+                        </td>
+                        <td>
+                            <a href="{% url 'orders:order_detail' order.id %}" class="btn btn-outline-info btn-sm">Details</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-secondary py-4">No orders in database.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

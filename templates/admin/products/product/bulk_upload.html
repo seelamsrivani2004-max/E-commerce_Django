@@ -1,0 +1,22 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<div id="content-main">
+  <h1>Bulk Upload Products</h1>
+  <p>Paste one product per line. Format: Name,Price,Stock,Category,Image URL</p>
+  <p>Example: iPhone 15,70000,10,Mobile,https://example.com/iphone.jpg</p>
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div>
+      {{ form.products_text.errors }}
+      {{ form.products_text }}
+      <p class="help">{{ form.products_text.help_text }}</p>
+    </div>
+    <div class="submit-row">
+      <input type="submit" value="Upload Products" class="default" />
+      <a href="{% url 'admin:products_product_changelist' %}" class="button cancel-link">Back to Products</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
